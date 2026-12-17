@@ -107,7 +107,7 @@
   </div>
 
   <div class="card">
-    <div class="row"><h2>Resultados por mês</h2><span class="hint" style="margin:0">Cada resposta considera os 30 dias anteriores ao preenchimento</span></div>
+    <div class="row"><h2>Resultados por mês</h2><span class="hint" style="margin:0">Cada resposta considera os 90 dias anteriores ao preenchimento</span></div>
     <div class="tablewrap"><table id="tabela"></table></div>
   </div>
 
@@ -210,7 +210,7 @@
       var c = el('div','kpi'); c.appendChild(el('div','l', ind[1])); c.appendChild(el('div','v', fmt(agregar(L, ind[0], ind[2]), ind[2]))); k.appendChild(c);
     });
     var m = $('mes').value;
-    $('resumo').textContent = (m === 'todos' ? 'Todos os meses' : 'Mês de ' + nomeMes(m)) + ' · respostas sobre os 30 dias anteriores ao preenchimento';
+    $('resumo').textContent = (m === 'todos' ? 'Todos os meses' : 'Mês de ' + nomeMes(m)) + ' · respostas sobre os 90 dias anteriores ao preenchimento';
     renderChart(); renderHB(); renderTabela();
   }
 
