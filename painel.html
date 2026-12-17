@@ -62,79 +62,56 @@
   .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin-top:20px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
-</head>
 <body>
 <div class="wrap">
-  <div id="login" class="login">
-    <div style="font-size:32px">🌸</div>
-    <h1>Painel de resultados</h1>
-    <p class="sub">Inflorescência em Movimento</p>
-    <div class="card" style="margin-top:16px">
-      <label for="senha" class="sr">Senha do painel</label>
-      <input type="password" id="senha" placeholder="Senha do painel" autocomplete="current-password">
-      <button class="btn" id="entrar" style="width:100%">Entrar</button>
-      <div class="err" id="loginErr" role="alert"></div>
+  <div class="demo" id="demo" style="display:none">Prévia com dados fictícios.</div>
+  <div class="top">
+    <div>
+      <h1>Inflorescência em Movimento</h1>
+      <p class="sub" id="resumo">Painel de resultados</p>
+    </div>
+    <div class="tools">
+      <label for="mes" class="sr">Mês</label>
+      <select id="mes"></select>
+      <button class="btn sec" id="csv">Exportar CSV</button>
+      <a class="btn sec" id="planilha" target="_blank" rel="noopener">Planilha completa (Excel)</a>
+      <a class="btn sec" id="forms" target="_blank" rel="noopener">Respostas no Forms</a>
     </div>
   </div>
 
-  <div id="app" style="display:none">
-    <div class="demo" id="demo" style="display:none">Prévia com dados fictícios. Depois de instalado, o painel mostra as respostas reais da planilha.</div>
-    <div class="top">
-      <div>
-        <h1>Inflorescência em Movimento</h1>
-        <p class="sub" id="resumo">Painel de resultados</p>
-      </div>
-      <div class="tools">
-        <label for="mes" class="sr">Mês</label>
-        <select id="mes"></select>
-        <button class="btn sec" id="csv">Exportar CSV</button>
-        <a class="btn sec" id="xlsx" target="_blank" rel="noopener">Baixar Excel</a>
-        <a class="btn sec" id="planilha" target="_blank" rel="noopener">Abrir planilha</a>
-      </div>
-    </div>
+  <div class="kpis" id="kpis"><div class="empty" style="grid-column:1/-1">Carregando os resultados…</div></div>
 
-    <div class="kpis" id="kpis"></div>
-
-    <div class="grid2">
-      <div class="card">
-        <div class="row">
-          <div><h2>Evolução mensal</h2><p class="hint" style="margin:0">Soma de todas as respostas em cada mês</p></div>
-          <label for="metrica" class="sr">Indicador</label>
-          <select id="metrica"></select>
-        </div>
-        <div class="chart" id="chart" role="img"></div>
-      </div>
-      <div class="card">
-        <h2>Principais resultados</h2>
-        <p class="hint">Quantas participantes marcaram cada opção</p>
-        <div class="hb" id="hb"></div>
-      </div>
-    </div>
-
+  <div class="grid2">
     <div class="card">
-      <div class="row"><h2>Respostas</h2><span class="hint" style="margin:0" id="nresp"></span></div>
-      <div class="tablewrap"><table id="tabela"></table></div>
+      <div class="row">
+        <div><h2>Evolução mensal</h2><p class="hint" style="margin:0">Soma de todas as respostas em cada mês</p></div>
+        <label for="metrica" class="sr">Indicador</label>
+        <select id="metrica"></select>
+      </div>
+      <div class="chart" id="chart" role="img"></div>
     </div>
-
-    <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
+    <div class="card">
+      <h2>Principais resultados</h2>
+      <p class="hint">Quantas participantes marcaram cada opção (todos os meses)</p>
+      <div class="hb" id="hb"></div>
+    </div>
   </div>
+
+  <div class="card">
+    <div class="row"><h2>Resultados por mês</h2><span class="hint" style="margin:0">Cada resposta considera os 30 dias anteriores ao preenchimento</span></div>
+    <div class="tablewrap"><table id="tabela"></table></div>
+  </div>
+
+  <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização. Este painel mostra apenas números somados, sem nomes ou e-mails.</p>
 </div>
 <div class="tip" id="tip"></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 (function(){
-  function api(corpo){
-    return fetch(window.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(corpo)})
-      .then(function(r){ return r.json(); })
-      .then(function(j){ if (!j.ok) throw new Error(j.erro || 'Erro'); return j.dados; });
-  }
-
-  var demo = !window.API_URL;
-  var DADOS = null;
+  var C = window.CONFIG || {};
   var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   var OPCOES = ['Nova conexão','Compra','Venda','Parceria paga','Parceria gratuita','Indicação','Novo cliente','Convite profissional','Aprendizado','Divulgação','Ainda não tive resultado','Outro'];
-
   var INDICADORES = [
     ['q1','Conexões presenciais'],['q2','Conexões online'],
     ['q3','Compras entre participantes'],['q4','Valor total das compras','r$'],
@@ -145,184 +122,178 @@
     ['q12','Participação em encontros presenciais'],['q13','Participação em encontros online'],
     ['q15','Nota média de contribuição','media']
   ];
+  var CHAVES = ['mes','respostas','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13','q15'];
+  var MESES_DADOS = [], RESULTADOS = {};
 
   function $(id){ return document.getElementById(id); }
-  function num(v){ var n = Number(v); return isNaN(n) ? 0 : n; }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fmt(v, tipo){
     if (tipo === 'r$') return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
     if (tipo === 'media') return v == null ? '—' : v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
-    return v.toLocaleString('pt-BR');
+    return Math.round(v).toLocaleString('pt-BR');
   }
-  function nomeMes(m){ var p = String(m).split('-'); return MESES[parseInt(p[1],10)-1] + '/' + p[0].slice(2); }
-  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function nomeMes(m){ var p = String(m).split(/[_\-\/]/); return (MESES[parseInt(p[1],10)-1] || p[1]) + '/' + String(p[0]).slice(2); }
+  function num(v){
+    var t = String(v == null ? '' : v).trim();
+    if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(t); return isNaN(n) ? 0 : n;
+  }
 
-  function agregar(linhas, k, tipo){
-    if (tipo === 'media'){
-      var vs = linhas.map(function(r){ return r[k]; }).filter(function(v){ return v !== '' && v != null && !isNaN(Number(v)); }).map(Number);
-      return vs.length ? vs.reduce(function(a,b){return a+b;},0) / vs.length : null;
+  function csv(texto){
+    var linhas = [], linha = [], campo = '', aspas = false;
+    for (var i = 0; i < texto.length; i++){
+      var c = texto[i];
+      if (aspas){ if (c === '"'){ if (texto[i+1] === '"'){ campo += '"'; i++; } else aspas = false; } else campo += c; }
+      else if (c === '"') aspas = true;
+      else if (c === ','){ linha.push(campo); campo = ''; }
+      else if (c === '\n' || c === '\r'){ if (c === '\r' && texto[i+1] === '\n') i++; linha.push(campo); linhas.push(linha); linha = []; campo = ''; }
+      else campo += c;
     }
-    return linhas.reduce(function(a, r){ return a + num(r[k]); }, 0);
+    if (campo || linha.length){ linha.push(campo); linhas.push(linha); }
+    return linhas;
   }
 
-  function filtradas(){
+  function interpretar(linhas){
+    MESES_DADOS = []; RESULTADOS = {};
+    linhas.slice(1).forEach(function(l){
+      if (l[0] && /^\d{4}[_\-\/]\d{1,2}$/.test(l[0].trim())){
+        var o = { mes: l[0].trim() };
+        CHAVES.slice(1).forEach(function(k, i){ o[k] = num(l[i+1]); });
+        o.q15 = String(l[15] || '').trim() === '' ? null : num(l[15]);
+        MESES_DADOS.push(o);
+      }
+      if (l[17] && OPCOES.indexOf(l[17].trim()) > -1) RESULTADOS[l[17].trim()] = num(l[18]);
+    });
+    MESES_DADOS.sort(function(a,b){ return a.mes < b.mes ? -1 : 1; });
+  }
+
+  function ficticios(){
+    var hoje = new Date();
+    MESES_DADOS = [];
+    for (var m = 4; m >= 0; m--){
+      var d = new Date(hoje.getFullYear(), hoje.getMonth() - m, 1), n = 6 + (4 - m) * 3;
+      var o = { mes: d.getFullYear() + '_' + String(d.getMonth()+1).padStart(2,'0'), respostas: n, q15: 6.5 + (4-m)*0.3 };
+      ['q1','q2','q3','q5','q7','q8','q9','q10','q11','q12','q13'].forEach(function(k, i){ o[k] = Math.round(n * (0.6 + (i % 4) * 0.5)); });
+      o.q4 = n * 180; o.q6 = n * 210;
+      MESES_DADOS.push(o);
+    }
+    OPCOES.forEach(function(op, i){ RESULTADOS[op] = Math.max(0, 22 - i * 2); });
+    $('demo').style.display = 'block';
+  }
+
+  function selecionados(){
     var m = $('mes').value;
-    return m === 'todos' ? DADOS.linhas : DADOS.linhas.filter(function(r){ return r.mes === m; });
+    return m === 'todos' ? MESES_DADOS : MESES_DADOS.filter(function(r){ return r.mes === m; });
+  }
+  function agregar(L, k, tipo){
+    if (tipo === 'media'){
+      var peso = 0, soma = 0;
+      L.forEach(function(r){ if (r.q15 != null){ soma += r.q15 * r.respostas; peso += r.respostas; } });
+      return peso ? soma / peso : null;
+    }
+    return L.reduce(function(a, r){ return a + (r[k] || 0); }, 0);
   }
 
   function render(){
-    var L = filtradas();
-    var k = $('kpis'); k.innerHTML = '';
-    var hero = el('div','kpi hero'); hero.appendChild(el('div','l','Total de respostas')); hero.appendChild(el('div','v',fmt(L.length))); k.appendChild(hero);
+    var L = selecionados(), k = $('kpis'); k.innerHTML = '';
+    var hero = el('div','kpi hero'); hero.appendChild(el('div','l','Total de respostas')); hero.appendChild(el('div','v',fmt(agregar(L,'respostas')))); k.appendChild(hero);
     INDICADORES.forEach(function(ind){
-      var c = el('div','kpi');
-      c.appendChild(el('div','l', ind[1]));
-      c.appendChild(el('div','v', fmt(agregar(L, ind[0], ind[2]), ind[2])));
-      k.appendChild(c);
+      var c = el('div','kpi'); c.appendChild(el('div','l', ind[1])); c.appendChild(el('div','v', fmt(agregar(L, ind[0], ind[2]), ind[2]))); k.appendChild(c);
     });
     var m = $('mes').value;
-    $('resumo').textContent = (m === 'todos' ? 'Todos os meses' : 'Mês de ' + nomeMes(m)) + ' · cada resposta considera os 30 dias anteriores ao preenchimento';
-    renderChart();
-    renderHB(L);
-    renderTabela(L);
+    $('resumo').textContent = (m === 'todos' ? 'Todos os meses' : 'Mês de ' + nomeMes(m)) + ' · respostas sobre os 30 dias anteriores ao preenchimento';
+    renderChart(); renderHB(); renderTabela();
   }
 
   var tip = $('tip');
-  function showTip(e, txt){ tip.textContent = txt; tip.style.opacity = 1; var r = e.currentTarget.getBoundingClientRect(); tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width/2 - tip.offsetWidth/2) + 'px'; tip.style.top = (r.top - 34) + 'px'; }
+  function showTip(e, txt){ tip.textContent = txt; tip.style.opacity = 1; var r = e.currentTarget.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width/2 - tip.offsetWidth/2)) + 'px'; tip.style.top = (r.top - 34) + 'px'; }
   function hideTip(){ tip.style.opacity = 0; }
+  function niceMax(v){ if (v <= 0) return 4; var p = Math.pow(10, Math.floor(Math.log10(v))); var n = v/p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  function abrev(v){ return v >= 1000 ? 'R$ ' + (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
 
   function renderChart(){
     var key = $('metrica').value;
-    var ind = key === 'n' ? ['n','Respostas'] : INDICADORES.filter(function(i){ return i[0] === key; })[0];
-    var meses = {};
-    DADOS.linhas.forEach(function(r){ (meses[r.mes] = meses[r.mes] || []).push(r); });
-    var chaves = Object.keys(meses).sort().slice(-12);
-    var vals = chaves.map(function(m){ return key === 'n' ? meses[m].length : agregar(meses[m], key, ind[2]); });
-    var c = $('chart'); c.innerHTML = '';
-    if (!chaves.length){ c.appendChild(el('div','empty','Ainda não há respostas.')); return; }
+    var ind = key === 'respostas' ? ['respostas','Respostas'] : INDICADORES.filter(function(i){ return i[0] === key; })[0];
+    var L = MESES_DADOS.slice(-12), c = $('chart'); c.innerHTML = '';
+    if (!L.length){ c.appendChild(el('div','empty','Ainda não há respostas.')); return; }
+    var vals = L.map(function(r){ return ind[2] === 'media' ? r.q15 : r[key]; });
     var max = Math.max.apply(null, vals.map(function(v){ return v || 0; }));
     var topo = ind[2] === 'media' ? 10 : niceMax(max);
     var y = el('div','yax');
     [0, .25, .5, .75, 1].forEach(function(p){
       var d = el('div'); d.style.top = ((1-p)*100) + '%';
-      var s = el('span', null, ind[2] === 'r$' ? abrev(topo*p) : fmt(Math.round(topo*p*10)/10)); d.appendChild(s); y.appendChild(d);
+      d.appendChild(el('span', null, ind[2] === 'r$' ? abrev(topo*p) : (Math.round(topo*p*10)/10).toLocaleString('pt-BR'))); y.appendChild(d);
     });
     c.appendChild(y);
-    c.setAttribute('aria-label', ind[1] + ' por mês: ' + chaves.map(function(m,i){ return nomeMes(m) + ' ' + fmt(vals[i] || 0, ind[2]); }).join('; '));
-    chaves.forEach(function(m, i){
-      var v = vals[i] || 0;
-      var col = el('div','col'); col.tabIndex = 0;
+    c.setAttribute('aria-label', ind[1] + ' por mês: ' + L.map(function(r,i){ return nomeMes(r.mes) + ' ' + fmt(vals[i] || 0, ind[2]); }).join('; '));
+    L.forEach(function(r, i){
+      var v = vals[i] || 0, col = el('div','col'); col.tabIndex = 0;
       var area = el('div'); area.style.cssText = 'height:100%;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center';
-      if (chaves.length <= 8) area.appendChild(el('div','val', ind[2] === 'r$' ? abrev(v) : fmt(v, ind[2])));
+      if (L.length <= 8) area.appendChild(el('div','val', ind[2] === 'r$' ? abrev(v) : fmt(v, ind[2])));
       var b = el('div','b'); b.style.height = (topo ? v/topo*100 : 0) + '%'; area.appendChild(b);
-      col.appendChild(area);
-      col.appendChild(el('div','x', nomeMes(m)));
-      var t = nomeMes(m) + ': ' + fmt(v, ind[2]) + ' · ' + meses[m].length + ' resposta' + (meses[m].length === 1 ? '' : 's');
-      col.addEventListener('mouseenter', function(e){ showTip(e, t); });
-      col.addEventListener('focus', function(e){ showTip(e, t); });
+      col.appendChild(area); col.appendChild(el('div','x', nomeMes(r.mes)));
+      var t = nomeMes(r.mes) + ': ' + fmt(v, ind[2]) + ' · ' + r.respostas + ' resposta' + (r.respostas === 1 ? '' : 's');
+      col.addEventListener('mouseenter', function(e){ showTip(e, t); }); col.addEventListener('focus', function(e){ showTip(e, t); });
       col.addEventListener('mouseleave', hideTip); col.addEventListener('blur', hideTip);
       c.appendChild(col);
     });
   }
-  function niceMax(v){ if (v <= 0) return 4; var p = Math.pow(10, Math.floor(Math.log10(v))); var n = v/p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
-  function abrev(v){ return v >= 1000 ? 'R$ ' + (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
 
-  function renderHB(L){
-    var cont = {}; OPCOES.forEach(function(o){ cont[o] = 0; });
-    L.forEach(function(r){ String(r.q14 || '').split(',').forEach(function(o){ o = o.trim(); if (o in cont) cont[o]++; }); });
-    var lista = OPCOES.map(function(o){ return [o, cont[o]]; }).sort(function(a,b){ return b[1]-a[1]; });
-    var max = Math.max(1, lista[0][1]);
-    var hb = $('hb'); hb.innerHTML = '';
+  function renderHB(){
+    var lista = OPCOES.map(function(o){ return [o, RESULTADOS[o] || 0]; }).sort(function(a,b){ return b[1]-a[1]; });
+    var max = Math.max(1, lista[0][1]), hb = $('hb'); hb.innerHTML = '';
     lista.forEach(function(x){
       hb.appendChild(el('div', null, x[0]));
-      var tr = el('div','track'); var f = el('div','fill'); f.style.width = (x[1]/max*100) + '%'; tr.appendChild(f); hb.appendChild(tr);
+      var tr = el('div','track'), f = el('div','fill'); f.style.width = (x[1]/max*100) + '%'; tr.appendChild(f); hb.appendChild(tr);
       hb.appendChild(el('div','n', fmt(x[1])));
     });
   }
 
-  function renderTabela(L){
-    var cols = [['data','Data'],['nome','Nome'],['cidade','Cidade'],['q1','Con. pres.'],['q2','Con. online'],['q3','Compras'],['q4','R$ compras'],['q5','Vendas'],['q6','R$ vendas'],['q7','Parc. pagas'],['q8','Parc. grát.'],['q9','Indicou'],['q10','Indicada'],['q11','Oport.'],['q12','Enc. pres.'],['q13','Enc. online'],['q15','Nota'],['q14','Resultados'],['q16','Conquista']];
+  function renderTabela(){
+    var cols = [['mes','Mês'],['respostas','Respostas']].concat(INDICADORES);
     var t = $('tabela'); t.innerHTML = '';
     var th = el('tr'); cols.forEach(function(c){ th.appendChild(el('th', null, c[1])); });
     var thead = el('thead'); thead.appendChild(th); t.appendChild(thead);
     var tb = el('tbody');
-    L.slice().reverse().forEach(function(r){
+    MESES_DADOS.slice().reverse().forEach(function(r){
       var tr = el('tr');
-      cols.forEach(function(c){
-        var v = r[c[0]];
-        var isN = /^q(1[0-3]?|[2-9]|15)$/.test(c[0]);
-        if (c[0] === 'q4' || c[0] === 'q6') v = fmt(num(v), 'r$');
-        tr.appendChild(el('td', isN || c[0]==='q4' || c[0]==='q6' ? 'n' : null, v === '' || v == null ? '—' : String(v)));
-      });
+      cols.forEach(function(c){ tr.appendChild(el('td', c[0] === 'mes' ? null : 'n', c[0] === 'mes' ? nomeMes(r.mes) : fmt(c[0] === 'q15' ? r.q15 : (r[c[0]] || 0), c[2]))); });
       tb.appendChild(tr);
     });
     t.appendChild(tb);
-    $('nresp').textContent = L.length + ' resposta' + (L.length === 1 ? '' : 's');
   }
 
   function exportarCSV(){
-    var L = filtradas();
-    var campos = DADOS.campos;
-    var linhas = [campos.map(function(c){ return c[1]; })].concat(L.map(function(r){ return campos.map(function(c){ var v = r[c[0]]; if (typeof v === 'number') v = String(v).replace('.', ','); return v == null ? '' : v; }); }));
-    var csv = linhas.map(function(l){ return l.map(function(v){ v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g,'""') + '"'; }).join(';'); }).join('\r\n');
-    var blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+    var cols = [['mes','Mês'],['respostas','Respostas']].concat(INDICADORES);
+    var linhas = [cols.map(function(c){ return c[1]; })].concat(selecionados().map(function(r){
+      return cols.map(function(c){ var v = c[0] === 'mes' ? nomeMes(r.mes) : (c[0] === 'q15' ? r.q15 : r[c[0]]); return v == null ? '' : String(v).replace('.', ','); });
+    }));
+    var texto = linhas.map(function(l){ return l.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'inflorescencia-em-movimento-' + ($('mes').value) + '.csv';
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + texto], {type:'text/csv;charset=utf-8'}));
+    a.download = 'inflorescencia-em-movimento-' + $('mes').value + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  function iniciar(d){
-    DADOS = d;
-    $('login').style.display = 'none'; $('app').style.display = 'block';
-    if (demo) $('demo').style.display = 'block';
-    var meses = Array.from(new Set(d.linhas.map(function(r){ return r.mes; }))).sort().reverse();
+  function iniciar(){
     var sel = $('mes'); sel.innerHTML = '';
     var o = el('option', null, 'Todos os meses'); o.value = 'todos'; sel.appendChild(o);
-    meses.forEach(function(m){ var op = el('option', null, nomeMes(m)); op.value = m; sel.appendChild(op); });
+    MESES_DADOS.slice().reverse().forEach(function(r){ var op = el('option', null, nomeMes(r.mes)); op.value = r.mes; sel.appendChild(op); });
     var met = $('metrica'); met.innerHTML = '';
-    var on = el('option', null, 'Respostas'); on.value = 'n'; met.appendChild(on);
+    var on = el('option', null, 'Respostas'); on.value = 'respostas'; met.appendChild(on);
     INDICADORES.forEach(function(i){ var op = el('option', null, i[1]); op.value = i[0]; met.appendChild(op); });
     met.value = 'q1';
-    if (d.excel){ $('xlsx').href = d.excel; } else { $('xlsx').style.display = 'none'; }
-    if (d.planilha){ $('planilha').href = d.planilha; } else { $('planilha').style.display = 'none'; }
+    if (C.PLANILHA) $('planilha').href = C.PLANILHA; else $('planilha').style.display = 'none';
+    if (C.FORMS_EDITOR) $('forms').href = C.FORMS_EDITOR; else $('forms').style.display = 'none';
     sel.onchange = render; met.onchange = renderChart; $('csv').onclick = exportarCSV;
     render();
   }
 
-  function dadosFicticios(){
-    var nomes = ['Ana','Beatriz','Carla','Daniela','Elisa','Fernanda','Gabriela','Helena','Isabela','Juliana','Karina','Luana','Marina','Natália','Olívia','Patrícia'];
-    var cidades = ['São Paulo','Campinas','Santos','Sorocaba','Jundiaí'];
-    var linhas = [], hoje = new Date();
-    for (var m = 4; m >= 0; m--){
-      var dt = new Date(hoje.getFullYear(), hoje.getMonth() - m, 10);
-      var mes = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0');
-      var n = 6 + (4 - m) * 3 + Math.floor(Math.random()*3);
-      for (var i = 0; i < n; i++){
-        var r = function(a){ return Math.floor(Math.random()*(a+1)); };
-        var ops = OPCOES.slice(0,10).sort(function(){ return Math.random()-.5; }).slice(0, 1 + r(2));
-        var dia = m === 0 ? 1 + (i % Math.max(1, hoje.getDate())) : 1 + i % 28;
-        linhas.push({ data: String(dia).padStart(2,'0') + '/' + mes.slice(5) + '/' + mes.slice(0,4), mes: mes,
-          nome: nomes[(i+m)%nomes.length] + ' (exemplo)', email: 'exemplo@exemplo.com', cidade: cidades[i%cidades.length],
-          q1:r(4), q2:r(6), q3:r(3), q4:r(3)*120, q5:r(3), q6:r(3)*150, q7:r(1), q8:r(2), q9:r(4), q10:r(3), q11:r(2), q12:r(1), q13:r(2),
-          q14: ops.join(', '), q15: 5 + r(5), q16: '' });
-      }
-    }
-    return { campos: [['data','Data'],['mes','Mês'],['nome','Nome'],['email','E-mail'],['cidade','Cidade'],['q1','Conexões presenciais'],['q2','Conexões online'],['q3','Compras'],['q4','Valor das compras (R$)'],['q5','Vendas'],['q6','Valor das vendas (R$)'],['q7','Parcerias pagas'],['q8','Parcerias gratuitas'],['q9','Indicações feitas'],['q10','Indicações recebidas'],['q11','Oportunidades'],['q12','Encontros presenciais'],['q13','Encontros online'],['q14','Principais resultados'],['q15','Nota'],['q16','Conquista']], linhas: linhas };
-  }
-
-  function entrar(){
-    var s = $('senha').value, err = $('loginErr'), b = $('entrar');
-    err.textContent = '';
-    if (demo){ iniciar(dadosFicticios()); return; }
-    if (!s){ err.textContent = 'Digite a senha.'; return; }
-    b.disabled = true; b.textContent = 'Carregando…';
-    api({acao:'painel', senha: s})
-      .then(function(d){ b.disabled = false; b.textContent = 'Entrar'; iniciar(d); })
-      .catch(function(e){ b.disabled = false; b.textContent = 'Entrar'; err.textContent = e && e.message ? e.message : 'Não foi possível carregar.'; });
-  }
-  $('entrar').onclick = entrar;
-  $('senha').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
-  if (demo){ $('senha').placeholder = 'Prévia: clique em Entrar'; }
+  if (!C.PAINEL_CSV){ ficticios(); iniciar(); return; }
+  fetch(C.PAINEL_CSV + '&t=' + Date.now())
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(t){ interpretar(csv(t)); iniciar(); })
+    .catch(function(){ iniciar(); $('demo').style.display = 'block'; $('demo').textContent = 'Não foi possível carregar os resultados agora. Tente recarregar a página em alguns instantes.'; });
 })();
 </script>
 </body>

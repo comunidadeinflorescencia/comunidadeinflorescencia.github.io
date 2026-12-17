@@ -170,17 +170,13 @@
   <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 (function(){
-  function api(corpo){
-    return fetch(window.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(corpo)})
-      .then(function(r){ return r.json(); })
-      .then(function(j){ if (!j.ok) throw new Error(j.erro || 'Erro'); return j.dados; });
-  }
 
   var OPCOES = ['Nova conexão','Compra','Venda','Parceria paga','Parceria gratuita','Indicação','Novo cliente','Convite profissional','Aprendizado','Divulgação','Ainda não tive resultado','Outro'];
-  var demo = !window.API_URL;
+  var C = window.CONFIG || {};
+  var demo = !C.FORM_URL;
   if (demo) document.getElementById('demo').style.display = 'block';
 
   var form = document.getElementById('f');
@@ -270,17 +266,62 @@
     return d;
   }
 
+  function dois(n){ return (n < 10 ? '0' : '') + n; }
+  function dataBR(d){ return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function inteiro(v){ var n = parseInt(String(v || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; }
+  function valor(v){
+    var t = String(v || '').replace(/[^\d,.]/g, '');
+    if (!t) return 0;
+    if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(t); return isNaN(n) || n < 0 ? 0 : Math.round(n * 100) / 100;
+  }
+
+  function montar(){
+    var d = coletar(), agora = new Date(), inicio = new Date(agora.getTime() - 30 * 864e5);
+    var r = {
+      nome: d.nome.trim(), email: d.email.trim().toLowerCase(), cidade: (d.cidade || '').trim(),
+      q14: d.q14.join(', '), q14_outro: d.q14.indexOf('Outro') > -1 ? (d.q14_outro || '').trim() : '',
+      q15: d.q15 == null ? '' : d.q15, q16: (d.q16 || '').trim(),
+      mes: agora.getFullYear() + '_' + dois(agora.getMonth() + 1),
+      periodo: dataBR(inicio) + ' a ' + dataBR(agora)
+    };
+    ['q1','q2','q3','q5','q7','q8','q9','q10','q11','q12','q13'].forEach(function(k){ r[k] = inteiro(d[k]); });
+    ['q4','q6'].forEach(function(k){ r[k] = String(valor(d[k])).replace('.', ','); });
+    return r;
+  }
+
+  var ROTULOS = [['nome','Nome'],['email','E-mail'],['cidade','Cidade'],['periodo','Período considerado'],
+    ['q1','Conexões presenciais'],['q2','Conexões online'],['q3','Compras de mulheres da comunidade'],['q4','Valor das compras (R$)'],
+    ['q5','Vendas para mulheres da comunidade'],['q6','Valor das vendas (R$)'],['q7','Parcerias pagas'],['q8','Parcerias gratuitas'],
+    ['q9','Indicações feitas'],['q10','Indicações recebidas'],['q11','Oportunidades por indicação'],['q12','Encontros presenciais'],
+    ['q13','Encontros online'],['q14','Principais resultados'],['q14_outro','Outro resultado'],['q15','Nota de contribuição (0 a 10)'],
+    ['q16','Conquista ou oportunidade']];
+
+  function emails(r){
+    if (!C.EMAIL_RESPONSAVEL) return Promise.resolve();
+    var corpo = { _subject: 'Nova resposta · Inflorescência em Movimento · ' + r.nome, _template: 'table', _captcha: 'false',
+      _autoresponse: 'Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.' };
+    ROTULOS.forEach(function(x){ corpo[x[0] === 'email' ? 'email' : x[1]] = r[x[0]] === '' ? '—' : String(r[x[0]]); });
+    return fetch('https://formsubmit.co/ajax/' + C.EMAIL_RESPONSAVEL, {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(corpo)
+    }).catch(function(){});
+  }
+
   function enviar(){
     var err = document.getElementById('err4');
     err.textContent = '';
     btnA.disabled = true; btnV.disabled = true; btnA.textContent = 'Enviando…';
     var ok = function(){ mostrar(total); };
-    var falha = function(e){
+    var falha = function(){
       btnA.disabled = false; btnV.disabled = false; btnA.textContent = 'Enviar resposta';
-      err.textContent = (e && e.message && e.message !== 'Failed to fetch' ? e.message : 'Não foi possível enviar. Confira sua internet.') + ' Tente novamente.';
+      err.textContent = 'Não foi possível enviar. Confira sua internet e tente novamente.';
     };
     if (demo){ setTimeout(ok, 700); return; }
-    api({acao:'responder', dados: coletar()}).then(ok).catch(falha);
+    var r = montar(), dados = new URLSearchParams();
+    Object.keys(C.ENTRADAS).forEach(function(k){ dados.append(C.ENTRADAS[k], r[k] == null ? '' : String(r[k])); });
+    fetch(C.FORM_URL, { method: 'POST', mode: 'no-cors', body: dados })
+      .then(function(){ return Promise.race([emails(r), new Promise(function(res){ setTimeout(res, 4000); })]); })
+      .then(ok).catch(falha);
   }
 
   btnA.onclick = function(){
