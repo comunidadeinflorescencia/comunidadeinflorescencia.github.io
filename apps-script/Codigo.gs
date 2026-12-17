@@ -9,6 +9,8 @@ var EMAIL_RESPONSAVEL = 'comunidadeinflorescencia@gmail.com'; // recebe cada res
 var NOME_REMETENTE = 'Comunidade Inflorescência';
 var FUSO = 'America/Sao_Paulo';
 var ABA = 'Respostas';
+// ID da planilha (deixe vazio se o script foi criado dentro da planilha em Extensões > Apps Script)
+var PLANILHA_ID = '1YqNcNMK1a3vyFdK5P5HbxMdIJq4AwZbLXAFqCPGCUPc';
 // A senha do painel NÃO fica aqui: rode a função definirSenhaPainel (veja o passo a passo).
 
 var CAMPOS = [
@@ -67,8 +69,12 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function planilha_() {
+  return PLANILHA_ID ? SpreadsheetApp.openById(PLANILHA_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function aba_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = planilha_();
   var sh = ss.getSheetByName(ABA);
   if (!sh) sh = ss.insertSheet(ABA);
   if (sh.getLastRow() === 0) {
@@ -189,13 +195,16 @@ function dadosPainel(senha) {
     throw new Error('Senha incorreta.');
   }
   var sh = aba_();
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = planilha_();
   var valores = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, CAMPOS.length).getValues() : [];
   var linhas = valores.map(function (row) {
     var o = {};
     CAMPOS.forEach(function (c, i) {
       var v = row[i];
-      if (v instanceof Date) v = c[0] === 'mes' ? Utilities.formatDate(v, FUSO, 'yyyy-MM') : Utilities.formatDate(v, FUSO, "yyyy-MM-dd'T'HH:mm:ss");
+      if (v instanceof Date) {
+        var f = { mes: 'yyyy-MM', data: 'dd/MM/yyyy', hora: 'HH:mm' }[c[0]] || "yyyy-MM-dd'T'HH:mm:ss";
+        v = Utilities.formatDate(v, FUSO, f);
+      }
       o[c[0]] = v;
     });
     return o;
@@ -211,6 +220,7 @@ function dadosPainel(senha) {
 /** Rode UMA vez no editor (troque a senha antes) para proteger o painel. */
 function definirSenhaPainel() {
   var senha = 'TROQUE-ESTA-SENHA';
+  if (senha === 'TROQUE-ESTA-SENHA') throw new Error('Troque TROQUE-ESTA-SENHA pela senha que você quer usar no painel e rode de novo.');
   PropertiesService.getScriptProperties().setProperty('SENHA_PAINEL', senha);
   aba_();
   // Autoriza o envio de e-mails já na primeira execução:
