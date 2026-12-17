@@ -164,8 +164,7 @@
       <img class="flor-img" src="favicon.png" alt="" width="72" height="72">
       <h2>Resposta enviada!</h2>
       <p>Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.</p>
-      <p style="font-size:14px">Você também vai receber uma confirmação no seu e-mail.</p>
-    </section>
+          </section>
 
     <div class="nav" id="nav">
       <button type="button" class="btn sec" id="voltar" style="display:none">Voltar</button>
@@ -176,7 +175,7 @@
   <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
 </div>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function(){
 
@@ -303,6 +302,17 @@
     ['q13','Encontros online'],['q14','Principais resultados'],['q14_outro','Outro resultado'],['q15','Nota de contribuição (0 a 10)'],
     ['q16','Conquista ou oportunidade']];
 
+  // E-mails pelo FormSubmit (resposta completa para a comunidade + confirmação para a participante).
+  // Enviado em segundo plano: se o serviço estiver fora do ar, a resposta continua gravada no Forms.
+  function emails(r){
+    if (!C.EMAIL_RESPONSAVEL) return;
+    var corpo = { _subject: 'Nova resposta · Inflorescência em Movimento · ' + r.nome, _template: 'table', _captcha: 'false',
+      _autoresponse: 'Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.' };
+    ROTULOS.forEach(function(x){ corpo[x[0] === 'email' ? 'email' : x[1]] = r[x[0]] === '' ? '—' : String(r[x[0]]); });
+    try { fetch('https://formsubmit.co/ajax/' + C.EMAIL_RESPONSAVEL, { method: 'POST', keepalive: true,
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(corpo) }).catch(function(){}); } catch(e){}
+  }
+
   function enviar(){
     var err = document.getElementById('err4');
     err.textContent = '';
@@ -315,9 +325,7 @@
     if (demo){ setTimeout(ok, 700); return; }
     var r = montar(), dados = new URLSearchParams();
     Object.keys(C.ENTRADAS).forEach(function(k){ dados.append(C.ENTRADAS[k], r[k] == null ? '' : String(r[k])); });
-    // e-mail coletado pelo próprio Google Forms: ele envia a cópia para a participante e avisa a comunidade
-    dados.append('emailAddress', r.email);
-    fetch(C.FORM_URL, { method: 'POST', mode: 'no-cors', body: dados }).then(ok).catch(falha);
+    fetch(C.FORM_URL, { method: 'POST', mode: 'no-cors', body: dados }).then(function(){ emails(r); ok(); }).catch(falha);
   }
 
   btnA.onclick = function(){
