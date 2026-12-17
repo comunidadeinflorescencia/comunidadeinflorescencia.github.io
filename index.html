@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflorescência em Movimento</title>
+<style>
+  :root{
+    --plum:#7a2e5d; --plum-2:#5e2147; --rose:#f6d9e4; --rose-2:#fbeef3;
+    --leaf:#3f7d5a; --ink:#2a1f26; --muted:#6f6169; --line:#ead9e1; --bg:#fdf8fa; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:620px;margin:0 auto;padding:16px 14px 40px}
+  header{text-align:center;padding:18px 6px 6px}
+  .flor{font-size:30px;line-height:1}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;color:var(--plum);font-size:clamp(26px,6vw,34px);margin:6px 0 8px;letter-spacing:-.01em}
+  .intro{color:var(--muted);margin:0 auto 4px;max-width:520px}
+  .progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
+  .bar{height:8px;border-radius:99px;background:var(--rose);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--plum),#b14d86);border-radius:99px;transition:width .35s ease}
+  .step-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 6px 24px -18px rgba(122,46,93,.45)}
+  .step{display:none;animation:fade .3s ease}
+  .step.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{font-size:19px;margin:0 0 4px;color:var(--plum-2)}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  label.t{display:block;font-weight:600;margin:14px 0 6px}
+  .req{color:#b0306a}
+  input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px rgba(122,46,93,.15)}
+  textarea{min-height:96px;resize:vertical}
+  .q{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:0}
+  .q .txt{flex:1;min-width:0}
+  .q .txt b{display:block;font-weight:600;font-size:15px}
+  .q .txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none;background:#fff}
+  .num button{width:40px;height:44px;border:0;background:var(--rose-2);color:var(--plum);font-size:22px;cursor:pointer;touch-action:manipulation}
+  .num button:active{background:var(--rose)}
+  .num input{width:56px;height:44px;border:0;text-align:center;font-weight:600;font-size:17px;font-family:inherit;color:var(--ink);background:#fff;-moz-appearance:textfield}
+  .num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;flex:none;width:150px;padding-left:12px}
+  .money span{color:var(--muted);font-size:15px}
+  .money input{border:0;width:100%;height:44px;padding:0 10px 0 6px;font-weight:600;font-size:16px;font-family:inherit;text-align:right;background:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;padding:9px 13px;border:1.5px solid var(--line);border-radius:99px;font-size:14px;cursor:pointer;user-select:none;background:#fff}
+  .chip input:checked+span{background:var(--plum);border-color:var(--plum);color:#fff}
+  .chip input:disabled+span{opacity:.45;cursor:not-allowed}
+  .chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(122,46,93,.25)}
+  .count{font-size:13px;color:var(--muted);margin-top:8px}
+  .scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:6px}
+  .scale label{position:relative}
+  .scale input{position:absolute;opacity:0}
+  .scale span{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:#fff;font-size:15px}
+  .scale input:checked+span{background:var(--plum);border-color:var(--plum);color:#fff}
+  .scale input:focus-visible+span{box-shadow:0 0 0 3px rgba(122,46,93,.25)}
+  .scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+  .nav{display:flex;gap:10px;margin-top:20px}
+  .btn{flex:1;font-weight:600;font-size:16px;font-family:inherit;padding:14px 16px;border-radius:14px;border:0;cursor:pointer;touch-action:manipulation}
+  .btn.pri{background:var(--plum);color:#fff}
+  .btn.pri:hover{background:var(--plum-2)}
+  .btn.sec{background:transparent;color:var(--plum);border:1.5px solid var(--line);flex:0 0 auto}
+  .btn[disabled]{opacity:.6;cursor:wait}
+  .err{color:#b0306a;font-size:14px;margin-top:6px;min-height:1em}
+  .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin:18px 8px 0}
+  .done{text-align:center;padding:26px 8px}
+  .done .flor{font-size:46px}
+  .done h2{font-size:22px;margin:10px 0}
+  .done p{color:var(--muted)}
+  .demo{background:#fff6d6;border:1px solid #f0dd9a;color:#6b5400;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:none}
+  @media (max-width:350px){
+    .q{flex-wrap:wrap}
+    .q .txt{flex-basis:100%}
+    .num,.money{margin-left:auto}
+    .scale span{height:38px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo" id="demo">Prévia: as respostas desta página não são gravadas nem enviadas por e-mail.</div>
+  <header>
+    <div class="flor" aria-hidden="true">🌸</div>
+    <h1>Inflorescência em Movimento</h1>
+    <p class="intro">Queremos medir o que está acontecendo dentro da nossa comunidade. Responda considerando suas experiências nos últimos 30 dias. Se algo não aconteceu, informe zero.</p>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i></i></div>
+    <div class="step-label"><span id="stepName">Seus dados</span><span id="stepNum">1 de 4</span></div>
+  </div>
+
+  <form class="card" id="f" novalidate autocomplete="on">
+    <!-- PASSO 1 -->
+    <section class="step on" data-name="Seus dados">
+      <h2>Vamos começar</h2>
+      <p class="hint">Leva menos de 2 minutos.</p>
+      <label class="t" for="nome">Nome <span class="req">*</span></label>
+      <input type="text" id="nome" name="nome" autocomplete="name" required maxlength="120">
+      <label class="t" for="email">E-mail <span class="req">*</span></label>
+      <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required maxlength="160">
+      <label class="t" for="cidade">Cidade</label>
+      <input type="text" id="cidade" name="cidade" autocomplete="address-level2" maxlength="120">
+      <div class="err" id="err1" role="alert"></div>
+    </section>
+
+    <!-- PASSO 2 -->
+    <section class="step" data-name="Conexões e negócios">
+      <h2>Conexões e negócios</h2>
+      <p class="hint">Nos últimos 30 dias, com mulheres da comunidade.</p>
+      <div class="q"><div class="txt"><b>Conexões de networking presencial</b><small>Quantas você realizou?</small></div><div class="num" data-k="q1"></div></div>
+      <div class="q"><div class="txt"><b>Conexões de networking online</b><small>Quantas você realizou?</small></div><div class="num" data-k="q2"></div></div>
+      <div class="q"><div class="txt"><b>Quantas vezes você comprou</b><small>produtos ou serviços de outra mulher da comunidade</small></div><div class="num" data-k="q3"></div></div>
+      <div class="q"><div class="txt"><b>Valor aproximado dessas compras</b><small>Opcional</small></div><div class="money"><span>R$</span><input type="text" name="q4" inputmode="decimal" value="0" aria-label="Valor aproximado total das compras em reais"></div></div>
+      <div class="q"><div class="txt"><b>Quantas vezes uma mulher da comunidade comprou de você</b><small>seu produto ou serviço</small></div><div class="num" data-k="q5"></div></div>
+      <div class="q"><div class="txt"><b>Valor aproximado dessas vendas</b><small>Opcional</small></div><div class="money"><span>R$</span><input type="text" name="q6" inputmode="decimal" value="0" aria-label="Valor aproximado total das vendas em reais"></div></div>
+    </section>
+
+    <!-- PASSO 3 -->
+    <section class="step" data-name="Parcerias e indicações">
+      <h2>Parcerias e indicações</h2>
+      <p class="hint">Nos últimos 30 dias, com mulheres da comunidade.</p>
+      <div class="q"><div class="txt"><b>Parcerias pagas</b><small>Eventos, lives, treinamentos, cursos, palestras e prestação de serviços</small></div><div class="num" data-k="q7"></div></div>
+      <div class="q"><div class="txt"><b>Parcerias gratuitas</b><small>Eventos, lives, treinamentos, cursos, palestras e projetos colaborativos</small></div><div class="num" data-k="q8"></div></div>
+      <div class="q"><div class="txt"><b>Quantas vezes você indicou</b><small>o trabalho de uma mulher da comunidade</small></div><div class="num" data-k="q9"></div></div>
+      <div class="q"><div class="txt"><b>Quantas vezes indicaram você</b><small>alguém da comunidade indicou o seu trabalho</small></div><div class="num" data-k="q10"></div></div>
+      <div class="q"><div class="txt"><b>Novos clientes, contatos ou oportunidades</b><small>que surgiram por meio dessas indicações</small></div><div class="num" data-k="q11"></div></div>
+    </section>
+
+    <!-- PASSO 4 -->
+    <section class="step" data-name="Encontros e resultados">
+      <h2>Encontros e resultados</h2>
+      <p class="hint">Quase lá!</p>
+      <div class="q"><div class="txt"><b>Encontros presenciais da comunidade</b><small>De quantos você participou?</small></div><div class="num" data-k="q12"></div></div>
+      <div class="q"><div class="txt"><b>Encontros online da comunidade</b><small>De quantos você participou?</small></div><div class="num" data-k="q13"></div></div>
+
+      <label class="t" id="q14l">Qual foi o principal resultado que a comunidade gerou para você?</label>
+      <div class="hint" style="margin:-2px 0 4px">Escolha até três opções.</div>
+      <div class="chips" id="q14" role="group" aria-labelledby="q14l"></div>
+      <div class="count" id="q14c">0 de 3 escolhidas</div>
+      <input type="text" id="q14_outro" name="q14_outro" placeholder="Conte qual foi o outro resultado (opcional)" maxlength="200" style="display:none;margin-top:10px">
+
+      <label class="t" id="q15l">De 0 a 10, quanto a comunidade contribuiu para o seu desenvolvimento profissional?</label>
+      <div class="scale" id="q15" role="radiogroup" aria-labelledby="q15l"></div>
+      <div class="scale-ends"><span>Nada</span><span>Muito</span></div>
+
+      <label class="t" for="q16">Se quiser, conte uma conquista, conexão ou oportunidade que nasceu na comunidade</label>
+      <textarea id="q16" name="q16" maxlength="2000" placeholder="Opcional"></textarea>
+      <div class="err" id="err4" role="alert"></div>
+    </section>
+
+    <!-- FIM -->
+    <section class="step done" data-name="Enviado">
+      <div class="flor" aria-hidden="true">🌸</div>
+      <h2>Resposta enviada!</h2>
+      <p>Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.</p>
+      <p style="font-size:14px">Você também vai receber uma confirmação no seu e-mail.</p>
+    </section>
+
+    <div class="nav" id="nav">
+      <button type="button" class="btn sec" id="voltar" style="display:none">Voltar</button>
+      <button type="button" class="btn pri" id="avancar">Começar</button>
+    </div>
+  </form>
+
+  <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  function api(corpo){
+    return fetch(window.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(corpo)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.erro || 'Erro'); return j.dados; });
+  }
+
+  var OPCOES = ['Nova conexão','Compra','Venda','Parceria paga','Parceria gratuita','Indicação','Novo cliente','Convite profissional','Aprendizado','Divulgação','Ainda não tive resultado','Outro'];
+  var demo = !window.API_URL;
+  if (demo) document.getElementById('demo').style.display = 'block';
+
+  var form = document.getElementById('f');
+  var steps = [].slice.call(form.querySelectorAll('.step'));
+  var total = steps.length - 1; // sem a tela final
+  var atual = 0;
+
+  // campos numéricos com - e +, padrão 0
+  [].forEach.call(form.querySelectorAll('.num'), function(box){
+    var k = box.getAttribute('data-k');
+    var rot = box.parentNode.querySelector('.txt b').textContent;
+    box.innerHTML = '<button type="button" aria-label="Diminuir">−</button>' +
+      '<input type="number" name="'+k+'" min="0" step="1" value="0" inputmode="numeric" pattern="[0-9]*">' +
+      '<button type="button" aria-label="Aumentar">+</button>';
+    var inp = box.querySelector('input');
+    inp.setAttribute('aria-label', rot);
+    var b = box.querySelectorAll('button');
+    b[0].onclick = function(){ inp.value = Math.max(0, (parseInt(inp.value,10)||0) - 1); };
+    b[1].onclick = function(){ inp.value = (parseInt(inp.value,10)||0) + 1; };
+    inp.addEventListener('focus', function(){ if (inp.value === '0') inp.select(); });
+    inp.addEventListener('blur', function(){ var n = parseInt(inp.value,10); inp.value = isNaN(n)||n<0 ? 0 : n; });
+  });
+  [].forEach.call(form.querySelectorAll('.money input'), function(inp){
+    inp.addEventListener('focus', function(){ if (inp.value === '0') inp.select(); });
+    inp.addEventListener('input', function(){ inp.value = inp.value.replace(/[^\d,.]/g,''); });
+  });
+
+  // múltipla escolha, até 3
+  var chips = document.getElementById('q14');
+  OPCOES.forEach(function(o){
+    var l = document.createElement('label'); l.className = 'chip';
+    var i = document.createElement('input'); i.type = 'checkbox'; i.name = 'q14'; i.value = o;
+    var s = document.createElement('span'); s.textContent = o;
+    l.appendChild(i); l.appendChild(s); chips.appendChild(l);
+  });
+  var outro = document.getElementById('q14_outro');
+  chips.addEventListener('change', function(){
+    var marc = chips.querySelectorAll('input:checked');
+    [].forEach.call(chips.querySelectorAll('input'), function(i){ i.disabled = !i.checked && marc.length >= 3; });
+    document.getElementById('q14c').textContent = marc.length + ' de 3 escolhidas';
+    outro.style.display = chips.querySelector('input[value="Outro"]').checked ? 'block' : 'none';
+  });
+
+  // escala 0 a 10
+  var esc = document.getElementById('q15');
+  for (var n = 0; n <= 10; n++){
+    var l = document.createElement('label');
+    l.innerHTML = '<input type="radio" name="q15" value="'+n+'" aria-label="'+n+'"><span>'+n+'</span>';
+    esc.appendChild(l);
+  }
+
+  var bar = document.getElementById('bar');
+  var btnV = document.getElementById('voltar'), btnA = document.getElementById('avancar');
+
+  function mostrar(i){
+    steps[atual].classList.remove('on');
+    atual = i;
+    steps[atual].classList.add('on');
+    var pct = atual >= total ? 100 : Math.round(atual / total * 100);
+    bar.firstChild.style.width = Math.max(pct, 4) + '%';
+    bar.setAttribute('aria-valuenow', pct);
+    document.getElementById('stepName').textContent = steps[atual].getAttribute('data-name');
+    document.getElementById('stepNum').textContent = atual >= total ? 'Concluído' : (atual + 1) + ' de ' + total;
+    btnV.style.display = atual > 0 && atual < total ? '' : 'none';
+    btnA.textContent = atual === 0 ? 'Começar' : (atual === total - 1 ? 'Enviar resposta' : 'Continuar');
+    if (atual >= total) document.getElementById('nav').style.display = 'none';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function validarDados(){
+    var e = document.getElementById('err1');
+    var nome = form.nome.value.trim(), email = form.email.value.trim();
+    if (!nome){ e.textContent = 'Por favor, informe seu nome.'; form.nome.focus(); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ e.textContent = 'Confira seu e-mail, por favor.'; form.email.focus(); return false; }
+    e.textContent = ''; return true;
+  }
+
+  function coletar(){
+    var d = {};
+    [].forEach.call(form.elements, function(el){
+      if (!el.name || el.type === 'button') return;
+      if (el.name === 'q14'){ if (el.checked) (d.q14 = d.q14 || []).push(el.value); return; }
+      if (el.type === 'radio'){ if (el.checked) d[el.name] = el.value; return; }
+      d[el.name] = el.value;
+    });
+    d.q14 = d.q14 || [];
+    return d;
+  }
+
+  function enviar(){
+    var err = document.getElementById('err4');
+    err.textContent = '';
+    btnA.disabled = true; btnV.disabled = true; btnA.textContent = 'Enviando…';
+    var ok = function(){ mostrar(total); };
+    var falha = function(e){
+      btnA.disabled = false; btnV.disabled = false; btnA.textContent = 'Enviar resposta';
+      err.textContent = (e && e.message && e.message !== 'Failed to fetch' ? e.message : 'Não foi possível enviar. Confira sua internet.') + ' Tente novamente.';
+    };
+    if (demo){ setTimeout(ok, 700); return; }
+    api({acao:'responder', dados: coletar()}).then(ok).catch(falha);
+  }
+
+  btnA.onclick = function(){
+    if (atual === 0 && !validarDados()) return;
+    if (atual === total - 1) return enviar();
+    mostrar(atual + 1);
+  };
+  btnV.onclick = function(){ if (atual > 0) mostrar(atual - 1); };
+  form.addEventListener('submit', function(e){ e.preventDefault(); });
+  form.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA'){ e.preventDefault(); btnA.click(); }
+  });
+  mostrar(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Inflorescência em Movimento</title>
+<style>
+  :root{
+    --plum:#7a2e5d; --plum-2:#5e2147; --rose:#f6d9e4; --rose-2:#fbeef3;
+    --ink:#2a1f26; --muted:#6f6169; --line:#ead9e1; --bg:#fdf8fa; --card:#fff; --grid:#efe6ea;
+    --s1:#7a2e5d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-family:Georgia,serif;color:var(--plum);font-weight:600;font-size:clamp(22px,4vw,30px);margin:0}
+  .sub{color:var(--muted);margin:4px 0 0}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select,input[type=password]{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .btn{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1.5px solid var(--plum);background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.sec{background:#fff;color:var(--plum);border-color:var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .kpi .l{font-size:12.5px;color:var(--muted);line-height:1.25;min-height:2.5em}
+  .kpi .v{font-size:24px;font-weight:700;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi.hero{background:var(--plum);border-color:var(--plum)}
+  .kpi.hero .l,.kpi.hero .v{color:#fff}
+  .grid2{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:16px}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  h2{font-size:16px;margin:0 0 4px}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  /* gráfico de colunas */
+  .chart{position:relative;height:240px;display:flex;align-items:stretch;gap:0;padding-left:44px;padding-bottom:26px}
+  .yax{position:absolute;left:0;top:0;bottom:26px;width:100%;pointer-events:none}
+  .yax div{position:absolute;left:0;right:0;border-top:1px solid var(--grid);font-size:11px;color:var(--muted)}
+  .yax div span{position:absolute;left:0;top:-8px;width:38px;text-align:right}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default;outline:none}
+  .col .b{width:min(46px,60%);background:var(--s1);border-radius:4px 4px 0 0;min-height:0;transition:height .3s}
+  .col:hover .b,.col:focus .b{background:var(--plum-2)}
+  .col .x{position:absolute;bottom:-22px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .col .val{font-size:12px;color:var(--ink);margin-bottom:3px;font-variant-numeric:tabular-nums}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap}
+  /* barras horizontais */
+  .hb{display:grid;grid-template-columns:minmax(110px,40%) 1fr auto;gap:6px 10px;align-items:center;font-size:13.5px}
+  .hb .track{height:14px}
+  .hb .fill{height:100%;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}
+  .hb .n{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2ch;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tablewrap{overflow:auto;max-height:460px}
+  .login{max-width:380px;margin:12vh auto;text-align:center}
+  .login .card{padding:24px}
+  .login input{width:100%;margin:12px 0}
+  .err{color:#b0306a;font-size:14px;min-height:1.2em}
+  .demo{background:#fff6d6;border:1px solid #f0dd9a;color:#6b5400;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+  .empty{color:var(--muted);text-align:center;padding:30px 0}
+  .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin-top:20px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="login">
+    <div style="font-size:32px">🌸</div>
+    <h1>Painel de resultados</h1>
+    <p class="sub">Inflorescência em Movimento</p>
+    <div class="card" style="margin-top:16px">
+      <label for="senha" class="sr">Senha do painel</label>
+      <input type="password" id="senha" placeholder="Senha do painel" autocomplete="current-password">
+      <button class="btn" id="entrar" style="width:100%">Entrar</button>
+      <div class="err" id="loginErr" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="demo" id="demo" style="display:none">Prévia com dados fictícios. Depois de instalado, o painel mostra as respostas reais da planilha.</div>
+    <div class="top">
+      <div>
+        <h1>Inflorescência em Movimento</h1>
+        <p class="sub" id="resumo">Painel de resultados</p>
+      </div>
+      <div class="tools">
+        <label for="mes" class="sr">Mês</label>
+        <select id="mes"></select>
+        <button class="btn sec" id="csv">Exportar CSV</button>
+        <a class="btn sec" id="xlsx" target="_blank" rel="noopener">Baixar Excel</a>
+        <a class="btn sec" id="planilha" target="_blank" rel="noopener">Abrir planilha</a>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="row">
+          <div><h2>Evolução mensal</h2><p class="hint" style="margin:0">Soma de todas as respostas em cada mês</p></div>
+          <label for="metrica" class="sr">Indicador</label>
+          <select id="metrica"></select>
+        </div>
+        <div class="chart" id="chart" role="img"></div>
+      </div>
+      <div class="card">
+        <h2>Principais resultados</h2>
+        <p class="hint">Quantas participantes marcaram cada opção</p>
+        <div class="hb" id="hb"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2>Respostas</h2><span class="hint" style="margin:0" id="nresp"></span></div>
+      <div class="tablewrap"><table id="tabela"></table></div>
+    </div>
+
+    <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  function api(corpo){
+    return fetch(window.API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(corpo)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.erro || 'Erro'); return j.dados; });
+  }
+
+  var demo = !window.API_URL;
+  var DADOS = null;
+  var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var OPCOES = ['Nova conexão','Compra','Venda','Parceria paga','Parceria gratuita','Indicação','Novo cliente','Convite profissional','Aprendizado','Divulgação','Ainda não tive resultado','Outro'];
+
+  var INDICADORES = [
+    ['q1','Conexões presenciais'],['q2','Conexões online'],
+    ['q3','Compras entre participantes'],['q4','Valor total das compras','r$'],
+    ['q5','Vendas entre participantes'],['q6','Valor total das vendas','r$'],
+    ['q7','Parcerias pagas'],['q8','Parcerias gratuitas'],
+    ['q9','Indicações realizadas'],['q10','Indicações recebidas'],
+    ['q11','Oportunidades geradas por indicação'],
+    ['q12','Participação em encontros presenciais'],['q13','Participação em encontros online'],
+    ['q15','Nota média de contribuição','media']
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function num(v){ var n = Number(v); return isNaN(n) ? 0 : n; }
+  function fmt(v, tipo){
+    if (tipo === 'r$') return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+    if (tipo === 'media') return v == null ? '—' : v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+    return v.toLocaleString('pt-BR');
+  }
+  function nomeMes(m){ var p = String(m).split('-'); return MESES[parseInt(p[1],10)-1] + '/' + p[0].slice(2); }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function agregar(linhas, k, tipo){
+    if (tipo === 'media'){
+      var vs = linhas.map(function(r){ return r[k]; }).filter(function(v){ return v !== '' && v != null && !isNaN(Number(v)); }).map(Number);
+      return vs.length ? vs.reduce(function(a,b){return a+b;},0) / vs.length : null;
+    }
+    return linhas.reduce(function(a, r){ return a + num(r[k]); }, 0);
+  }
+
+  function filtradas(){
+    var m = $('mes').value;
+    return m === 'todos' ? DADOS.linhas : DADOS.linhas.filter(function(r){ return r.mes === m; });
+  }
+
+  function render(){
+    var L = filtradas();
+    var k = $('kpis'); k.innerHTML = '';
+    var hero = el('div','kpi hero'); hero.appendChild(el('div','l','Total de respostas')); hero.appendChild(el('div','v',fmt(L.length))); k.appendChild(hero);
+    INDICADORES.forEach(function(ind){
+      var c = el('div','kpi');
+      c.appendChild(el('div','l', ind[1]));
+      c.appendChild(el('div','v', fmt(agregar(L, ind[0], ind[2]), ind[2])));
+      k.appendChild(c);
+    });
+    var m = $('mes').value;
+    $('resumo').textContent = (m === 'todos' ? 'Todos os meses' : 'Mês de ' + nomeMes(m)) + ' · cada resposta considera os 30 dias anteriores ao preenchimento';
+    renderChart();
+    renderHB(L);
+    renderTabela(L);
+  }
+
+  var tip = $('tip');
+  function showTip(e, txt){ tip.textContent = txt; tip.style.opacity = 1; var r = e.currentTarget.getBoundingClientRect(); tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width/2 - tip.offsetWidth/2) + 'px'; tip.style.top = (r.top - 34) + 'px'; }
+  function hideTip(){ tip.style.opacity = 0; }
+
+  function renderChart(){
+    var key = $('metrica').value;
+    var ind = key === 'n' ? ['n','Respostas'] : INDICADORES.filter(function(i){ return i[0] === key; })[0];
+    var meses = {};
+    DADOS.linhas.forEach(function(r){ (meses[r.mes] = meses[r.mes] || []).push(r); });
+    var chaves = Object.keys(meses).sort().slice(-12);
+    var vals = chaves.map(function(m){ return key === 'n' ? meses[m].length : agregar(meses[m], key, ind[2]); });
+    var c = $('chart'); c.innerHTML = '';
+    if (!chaves.length){ c.appendChild(el('div','empty','Ainda não há respostas.')); return; }
+    var max = Math.max.apply(null, vals.map(function(v){ return v || 0; }));
+    var topo = ind[2] === 'media' ? 10 : niceMax(max);
+    var y = el('div','yax');
+    [0, .25, .5, .75, 1].forEach(function(p){
+      var d = el('div'); d.style.top = ((1-p)*100) + '%';
+      var s = el('span', null, ind[2] === 'r$' ? abrev(topo*p) : fmt(Math.round(topo*p*10)/10)); d.appendChild(s); y.appendChild(d);
+    });
+    c.appendChild(y);
+    c.setAttribute('aria-label', ind[1] + ' por mês: ' + chaves.map(function(m,i){ return nomeMes(m) + ' ' + fmt(vals[i] || 0, ind[2]); }).join('; '));
+    chaves.forEach(function(m, i){
+      var v = vals[i] || 0;
+      var col = el('div','col'); col.tabIndex = 0;
+      var area = el('div'); area.style.cssText = 'height:100%;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center';
+      if (chaves.length <= 8) area.appendChild(el('div','val', ind[2] === 'r$' ? abrev(v) : fmt(v, ind[2])));
+      var b = el('div','b'); b.style.height = (topo ? v/topo*100 : 0) + '%'; area.appendChild(b);
+      col.appendChild(area);
+      col.appendChild(el('div','x', nomeMes(m)));
+      var t = nomeMes(m) + ': ' + fmt(v, ind[2]) + ' · ' + meses[m].length + ' resposta' + (meses[m].length === 1 ? '' : 's');
+      col.addEventListener('mouseenter', function(e){ showTip(e, t); });
+      col.addEventListener('focus', function(e){ showTip(e, t); });
+      col.addEventListener('mouseleave', hideTip); col.addEventListener('blur', hideTip);
+      c.appendChild(col);
+    });
+  }
+  function niceMax(v){ if (v <= 0) return 4; var p = Math.pow(10, Math.floor(Math.log10(v))); var n = v/p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  function abrev(v){ return v >= 1000 ? 'R$ ' + (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+
+  function renderHB(L){
+    var cont = {}; OPCOES.forEach(function(o){ cont[o] = 0; });
+    L.forEach(function(r){ String(r.q14 || '').split(',').forEach(function(o){ o = o.trim(); if (o in cont) cont[o]++; }); });
+    var lista = OPCOES.map(function(o){ return [o, cont[o]]; }).sort(function(a,b){ return b[1]-a[1]; });
+    var max = Math.max(1, lista[0][1]);
+    var hb = $('hb'); hb.innerHTML = '';
+    lista.forEach(function(x){
+      hb.appendChild(el('div', null, x[0]));
+      var tr = el('div','track'); var f = el('div','fill'); f.style.width = (x[1]/max*100) + '%'; tr.appendChild(f); hb.appendChild(tr);
+      hb.appendChild(el('div','n', fmt(x[1])));
+    });
+  }
+
+  function renderTabela(L){
+    var cols = [['data','Data'],['nome','Nome'],['cidade','Cidade'],['q1','Con. pres.'],['q2','Con. online'],['q3','Compras'],['q4','R$ compras'],['q5','Vendas'],['q6','R$ vendas'],['q7','Parc. pagas'],['q8','Parc. grát.'],['q9','Indicou'],['q10','Indicada'],['q11','Oport.'],['q12','Enc. pres.'],['q13','Enc. online'],['q15','Nota'],['q14','Resultados'],['q16','Conquista']];
+    var t = $('tabela'); t.innerHTML = '';
+    var th = el('tr'); cols.forEach(function(c){ th.appendChild(el('th', null, c[1])); });
+    var thead = el('thead'); thead.appendChild(th); t.appendChild(thead);
+    var tb = el('tbody');
+    L.slice().reverse().forEach(function(r){
+      var tr = el('tr');
+      cols.forEach(function(c){
+        var v = r[c[0]];
+        var isN = /^q(1[0-3]?|[2-9]|15)$/.test(c[0]);
+        if (c[0] === 'q4' || c[0] === 'q6') v = fmt(num(v), 'r$');
+        tr.appendChild(el('td', isN || c[0]==='q4' || c[0]==='q6' ? 'n' : null, v === '' || v == null ? '—' : String(v)));
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    $('nresp').textContent = L.length + ' resposta' + (L.length === 1 ? '' : 's');
+  }
+
+  function exportarCSV(){
+    var L = filtradas();
+    var campos = DADOS.campos;
+    var linhas = [campos.map(function(c){ return c[1]; })].concat(L.map(function(r){ return campos.map(function(c){ var v = r[c[0]]; if (typeof v === 'number') v = String(v).replace('.', ','); return v == null ? '' : v; }); }));
+    var csv = linhas.map(function(l){ return l.map(function(v){ v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g,'""') + '"'; }).join(';'); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'inflorescencia-em-movimento-' + ($('mes').value) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function iniciar(d){
+    DADOS = d;
+    $('login').style.display = 'none'; $('app').style.display = 'block';
+    if (demo) $('demo').style.display = 'block';
+    var meses = Array.from(new Set(d.linhas.map(function(r){ return r.mes; }))).sort().reverse();
+    var sel = $('mes'); sel.innerHTML = '';
+    var o = el('option', null, 'Todos os meses'); o.value = 'todos'; sel.appendChild(o);
+    meses.forEach(function(m){ var op = el('option', null, nomeMes(m)); op.value = m; sel.appendChild(op); });
+    var met = $('metrica'); met.innerHTML = '';
+    var on = el('option', null, 'Respostas'); on.value = 'n'; met.appendChild(on);
+    INDICADORES.forEach(function(i){ var op = el('option', null, i[1]); op.value = i[0]; met.appendChild(op); });
+    met.value = 'q1';
+    if (d.excel){ $('xlsx').href = d.excel; } else { $('xlsx').style.display = 'none'; }
+    if (d.planilha){ $('planilha').href = d.planilha; } else { $('planilha').style.display = 'none'; }
+    sel.onchange = render; met.onchange = renderChart; $('csv').onclick = exportarCSV;
+    render();
+  }
+
+  function dadosFicticios(){
+    var nomes = ['Ana','Beatriz','Carla','Daniela','Elisa','Fernanda','Gabriela','Helena','Isabela','Juliana','Karina','Luana','Marina','Natália','Olívia','Patrícia'];
+    var cidades = ['São Paulo','Campinas','Santos','Sorocaba','Jundiaí'];
+    var linhas = [], hoje = new Date();
+    for (var m = 4; m >= 0; m--){
+      var dt = new Date(hoje.getFullYear(), hoje.getMonth() - m, 10);
+      var mes = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0');
+      var n = 6 + (4 - m) * 3 + Math.floor(Math.random()*3);
+      for (var i = 0; i < n; i++){
+        var r = function(a){ return Math.floor(Math.random()*(a+1)); };
+        var ops = OPCOES.slice(0,10).sort(function(){ return Math.random()-.5; }).slice(0, 1 + r(2));
+        var dia = m === 0 ? 1 + (i % Math.max(1, hoje.getDate())) : 1 + i % 28;
+        linhas.push({ data: String(dia).padStart(2,'0') + '/' + mes.slice(5) + '/' + mes.slice(0,4), mes: mes,
+          nome: nomes[(i+m)%nomes.length] + ' (exemplo)', email: 'exemplo@exemplo.com', cidade: cidades[i%cidades.length],
+          q1:r(4), q2:r(6), q3:r(3), q4:r(3)*120, q5:r(3), q6:r(3)*150, q7:r(1), q8:r(2), q9:r(4), q10:r(3), q11:r(2), q12:r(1), q13:r(2),
+          q14: ops.join(', '), q15: 5 + r(5), q16: '' });
+      }
+    }
+    return { campos: [['data','Data'],['mes','Mês'],['nome','Nome'],['email','E-mail'],['cidade','Cidade'],['q1','Conexões presenciais'],['q2','Conexões online'],['q3','Compras'],['q4','Valor das compras (R$)'],['q5','Vendas'],['q6','Valor das vendas (R$)'],['q7','Parcerias pagas'],['q8','Parcerias gratuitas'],['q9','Indicações feitas'],['q10','Indicações recebidas'],['q11','Oportunidades'],['q12','Encontros presenciais'],['q13','Encontros online'],['q14','Principais resultados'],['q15','Nota'],['q16','Conquista']], linhas: linhas };
+  }
+
+  function entrar(){
+    var s = $('senha').value, err = $('loginErr'), b = $('entrar');
+    err.textContent = '';
+    if (demo){ iniciar(dadosFicticios()); return; }
+    if (!s){ err.textContent = 'Digite a senha.'; return; }
+    b.disabled = true; b.textContent = 'Carregando…';
+    api({acao:'painel', senha: s})
+      .then(function(d){ b.disabled = false; b.textContent = 'Entrar'; iniciar(d); })
+      .catch(function(e){ b.disabled = false; b.textContent = 'Entrar'; err.textContent = e && e.message ? e.message : 'Não foi possível carregar.'; });
+  }
+  $('entrar').onclick = entrar;
+  $('senha').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
+  if (demo){ $('senha').placeholder = 'Prévia: clique em Entrar'; }
+})();
+</script>
+</body>
+</html>
