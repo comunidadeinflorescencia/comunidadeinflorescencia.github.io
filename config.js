@@ -11,7 +11,7 @@ window.CONFIG = {
     q16: 'entry.1841257918', mes: 'entry.83812072', periodo: 'entry.1934464201'
   },
   // E-mails (FormSubmit): resposta completa para a responsável + confirmação para a participante
-  EMAIL_RESPONSAVEL: 'comunidadeinflorescencia@gmail.com',
+  EMAIL_RESPONSAVEL: 'comunidadeinflorescencia@gmail.com', // informativo: os avisos são do Google Forms
   // Aba "Painel" da planilha de respostas, publicada como CSV (só números agregados, sem dados pessoais)
   PAINEL_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSZpwMPfVF891o6zRDqZRGbJJGFASdZi7PpPTysM5TkjO8THN18AZNAkmWNtnIiiKsYytuTyHzplJ1z/pub?gid=1115739930&single=true&output=csv',
   PLANILHA: 'https://docs.google.com/spreadsheets/d/1PLfSdsYlefvTwaH_jTcn4vZxUdzD_2h5see_0vskxoQ/edit',

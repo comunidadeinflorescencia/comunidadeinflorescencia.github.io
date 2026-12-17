@@ -4,25 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel · Inflorescência em Movimento</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --plum:#7a2e5d; --plum-2:#5e2147; --rose:#f6d9e4; --rose-2:#fbeef3;
-    --ink:#2a1f26; --muted:#6f6169; --line:#ead9e1; --bg:#fdf8fa; --card:#fff; --grid:#efe6ea;
-    --s1:#7a2e5d;
+    --plum:#6f6a35; --plum-2:#55511f; --rose:#e6dbd1; --rose-2:#efe7df; --gold:#9c8245; --terra:#a5573d;
+    --ink:#3a2e26; --muted:#75685c; --line:#e0d3c7; --bg:#f6f1ec; --card:#fffdfa; --grid:#ebe1d7;
+    --s1:#6f6a35;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
-  h1{font-family:Georgia,serif;color:var(--plum);font-weight:600;font-size:clamp(22px,4vw,30px);margin:0}
+  h1{font-family:"Playfair Display",Georgia,serif;color:var(--gold);font-weight:600;font-size:clamp(22px,4vw,30px);margin:0}
+  .marca{display:flex;align-items:center;gap:14px}
+  .marca img{width:120px;height:auto}
+  @media (max-width:560px){.marca{flex-direction:column;align-items:flex-start}}
   .sub{color:var(--muted);margin:4px 0 0}
   .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
   .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  select,input[type=password]{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  select,input[type=password]{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
   .btn{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1.5px solid var(--plum);background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
-  .btn.sec{background:#fff;color:var(--plum);border-color:var(--line)}
+  .btn.sec{background:var(--card);color:var(--plum);border-color:var(--line)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
-  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
   .kpi .l{font-size:12.5px;color:var(--muted);line-height:1.25;min-height:2.5em}
   .kpi .v{font-size:24px;font-weight:700;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
   .kpi.hero{background:var(--plum);border-color:var(--plum)}
@@ -56,7 +62,7 @@
   .login{max-width:380px;margin:12vh auto;text-align:center}
   .login .card{padding:24px}
   .login input{width:100%;margin:12px 0}
-  .err{color:#b0306a;font-size:14px;min-height:1.2em}
+  .err{color:var(--terra);font-size:14px;min-height:1.2em}
   .demo{background:#fff6d6;border:1px solid #f0dd9a;color:#6b5400;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:12px}
   .empty{color:var(--muted);text-align:center;padding:30px 0}
   .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin-top:20px}
@@ -66,9 +72,12 @@
 <div class="wrap">
   <div class="demo" id="demo" style="display:none">Prévia com dados fictícios.</div>
   <div class="top">
-    <div>
+    <div class="marca">
+      <img src="logo.png" alt="Inflorescência Comunidade" width="640" height="347">
+      <div>
       <h1>Inflorescência em Movimento</h1>
       <p class="sub" id="resumo">Painel de resultados</p>
+      </div>
     </div>
     <div class="tools">
       <label for="mes" class="sr">Mês</label>
@@ -106,7 +115,7 @@
 </div>
 <div class="tip" id="tip"></div>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 (function(){
   var C = window.CONFIG || {};

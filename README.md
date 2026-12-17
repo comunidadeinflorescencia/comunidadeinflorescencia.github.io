@@ -11,7 +11,7 @@ Portal rápido (até 2 minutos) para medir os resultados da comunidade Infloresc
 1. O portal envia cada resposta para um **Google Forms** da conta comunidadeinflorescencia@gmail.com (não precisa de autorização de app).
 2. As respostas caem na planilha **"Inflorescência em Movimento (respostas)"**, aba "Respostas ao formulário 1" (dados completos, com nome e e-mail).
 3. A aba **"Painel"** da planilha calcula os totais por mês e os principais resultados. Só essa aba é publicada na Web (CSV), e o `painel.html` lê esses totais.
-4. Os e-mails vão pelo **FormSubmit**: a resposta completa para comunidadeinflorescencia@gmail.com e a confirmação automática para a participante. Na primeira resposta, o FormSubmit manda um e-mail de ativação para a comunidade: é só clicar em "Activate".
+4. Os e-mails são do próprio Google Forms: a participante recebe uma cópia das respostas (Configurações > Respostas > Coletar e-mails: Entrada do participante; Enviar cópia: Sempre), e a conta da comunidade recebe um aviso a cada nova resposta (Respostas > ⋮ > Receber notificações por e-mail).
 
 O painel publicado pode demorar uns 5 minutos para refletir novas respostas (cache do Google).
 

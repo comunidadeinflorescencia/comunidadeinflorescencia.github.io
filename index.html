@@ -4,21 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inflorescência em Movimento</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --plum:#7a2e5d; --plum-2:#5e2147; --rose:#f6d9e4; --rose-2:#fbeef3;
-    --leaf:#3f7d5a; --ink:#2a1f26; --muted:#6f6169; --line:#ead9e1; --bg:#fdf8fa; --card:#ffffff;
+    --plum:#6f6a35; --plum-2:#55511f; --rose:#e6dbd1; --rose-2:#efe7df; --gold:#9c8245; --terra:#a5573d;
+    --ink:#3a2e26; --muted:#75685c; --line:#e0d3c7; --bg:#f6f1ec; --leaf:#6f6a35; --card:#fffdfa;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
   .wrap{max-width:620px;margin:0 auto;padding:16px 14px 40px}
   header{text-align:center;padding:18px 6px 6px}
   .flor{font-size:30px;line-height:1}
-  h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;color:var(--plum);font-size:clamp(26px,6vw,34px);margin:6px 0 8px;letter-spacing:-.01em}
+  .logo{display:block;width:min(230px,62vw);height:auto;margin:0 auto 4px}
+  .flor-img{display:block;width:72px;height:72px;margin:0 auto 6px}
+  h2,.step h2{font-family:"Playfair Display",Georgia,serif}
+  h1{font-family:"Playfair Display",Georgia,serif;font-weight:600;color:var(--gold);font-size:clamp(26px,6vw,34px);margin:6px 0 8px;letter-spacing:-.01em}
   .intro{color:var(--muted);margin:0 auto 4px;max-width:520px}
   .progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
   .bar{height:8px;border-radius:99px;background:var(--rose);overflow:hidden}
-  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--plum),#b14d86);border-radius:99px;transition:width .35s ease}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--plum),var(--gold));border-radius:99px;transition:width .35s ease}
   .step-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 6px 24px -18px rgba(122,46,93,.45)}
   .step{display:none;animation:fade .3s ease}
@@ -27,8 +33,8 @@
   h2{font-size:19px;margin:0 0 4px;color:var(--plum-2)}
   .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
   label.t{display:block;font-weight:600;margin:14px 0 6px}
-  .req{color:#b0306a}
-  input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  .req{color:var(--terra)}
+  input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
   input:focus,textarea:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px rgba(122,46,93,.15)}
   textarea{min-height:96px;resize:vertical}
   .q{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -36,18 +42,18 @@
   .q .txt{flex:1;min-width:0}
   .q .txt b{display:block;font-weight:600;font-size:15px}
   .q .txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-  .num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none;background:#fff}
+  .num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
   .num button{width:40px;height:44px;border:0;background:var(--rose-2);color:var(--plum);font-size:22px;cursor:pointer;touch-action:manipulation}
   .num button:active{background:var(--rose)}
-  .num input{width:56px;height:44px;border:0;text-align:center;font-weight:600;font-size:17px;font-family:inherit;color:var(--ink);background:#fff;-moz-appearance:textfield}
+  .num input{width:56px;height:44px;border:0;text-align:center;font-weight:600;font-size:17px;font-family:inherit;color:var(--ink);background:var(--card);-moz-appearance:textfield}
   .num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;flex:none;width:150px;padding-left:12px}
+  .money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);flex:none;width:150px;padding-left:12px}
   .money span{color:var(--muted);font-size:15px}
   .money input{border:0;width:100%;height:44px;padding:0 10px 0 6px;font-weight:600;font-size:16px;font-family:inherit;text-align:right;background:transparent}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
   .chip{position:relative}
   .chip input{position:absolute;opacity:0;pointer-events:none}
-  .chip span{display:inline-block;padding:9px 13px;border:1.5px solid var(--line);border-radius:99px;font-size:14px;cursor:pointer;user-select:none;background:#fff}
+  .chip span{display:inline-block;padding:9px 13px;border:1.5px solid var(--line);border-radius:99px;font-size:14px;cursor:pointer;user-select:none;background:var(--card)}
   .chip input:checked+span{background:var(--plum);border-color:var(--plum);color:#fff}
   .chip input:disabled+span{opacity:.45;cursor:not-allowed}
   .chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(122,46,93,.25)}
@@ -55,7 +61,7 @@
   .scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:6px}
   .scale label{position:relative}
   .scale input{position:absolute;opacity:0}
-  .scale span{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:#fff;font-size:15px}
+  .scale span{display:flex;align-items:center;justify-content:center;height:42px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:var(--card);font-size:15px}
   .scale input:checked+span{background:var(--plum);border-color:var(--plum);color:#fff}
   .scale input:focus-visible+span{box-shadow:0 0 0 3px rgba(122,46,93,.25)}
   .scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
@@ -65,7 +71,7 @@
   .btn.pri:hover{background:var(--plum-2)}
   .btn.sec{background:transparent;color:var(--plum);border:1.5px solid var(--line);flex:0 0 auto}
   .btn[disabled]{opacity:.6;cursor:wait}
-  .err{color:#b0306a;font-size:14px;margin-top:6px;min-height:1em}
+  .err{color:var(--terra);font-size:14px;margin-top:6px;min-height:1em}
   .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin:18px 8px 0}
   .done{text-align:center;padding:26px 8px}
   .done .flor{font-size:46px}
@@ -84,7 +90,7 @@
 <div class="wrap">
   <div class="demo" id="demo">Prévia: as respostas desta página não são gravadas nem enviadas por e-mail.</div>
   <header>
-    <div class="flor" aria-hidden="true">🌸</div>
+    <img class="logo" src="logo.png" alt="Inflorescência Comunidade" width="640" height="347">
     <h1>Inflorescência em Movimento</h1>
     <p class="intro">Queremos medir o que está acontecendo dentro da nossa comunidade. Responda considerando suas experiências nos últimos 30 dias. Se algo não aconteceu, informe zero.</p>
   </header>
@@ -155,7 +161,7 @@
 
     <!-- FIM -->
     <section class="step done" data-name="Enviado">
-      <div class="flor" aria-hidden="true">🌸</div>
+      <img class="flor-img" src="favicon.png" alt="" width="72" height="72">
       <h2>Resposta enviada!</h2>
       <p>Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.</p>
       <p style="font-size:14px">Você também vai receber uma confirmação no seu e-mail.</p>
@@ -170,7 +176,7 @@
   <p class="aviso">Os dados serão utilizados para medir os resultados da comunidade Inflorescência. As informações pessoais não serão divulgadas sem autorização.</p>
 </div>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 (function(){
 
@@ -297,16 +303,6 @@
     ['q13','Encontros online'],['q14','Principais resultados'],['q14_outro','Outro resultado'],['q15','Nota de contribuição (0 a 10)'],
     ['q16','Conquista ou oportunidade']];
 
-  function emails(r){
-    if (!C.EMAIL_RESPONSAVEL) return Promise.resolve();
-    var corpo = { _subject: 'Nova resposta · Inflorescência em Movimento · ' + r.nome, _template: 'table', _captcha: 'false',
-      _autoresponse: 'Obrigada por compartilhar sua experiência. Sua resposta ajuda a mostrar a força e os resultados da comunidade Inflorescência.' };
-    ROTULOS.forEach(function(x){ corpo[x[0] === 'email' ? 'email' : x[1]] = r[x[0]] === '' ? '—' : String(r[x[0]]); });
-    return fetch('https://formsubmit.co/ajax/' + C.EMAIL_RESPONSAVEL, {
-      method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(corpo)
-    }).catch(function(){});
-  }
-
   function enviar(){
     var err = document.getElementById('err4');
     err.textContent = '';
@@ -319,9 +315,9 @@
     if (demo){ setTimeout(ok, 700); return; }
     var r = montar(), dados = new URLSearchParams();
     Object.keys(C.ENTRADAS).forEach(function(k){ dados.append(C.ENTRADAS[k], r[k] == null ? '' : String(r[k])); });
-    fetch(C.FORM_URL, { method: 'POST', mode: 'no-cors', body: dados })
-      .then(function(){ return Promise.race([emails(r), new Promise(function(res){ setTimeout(res, 4000); })]); })
-      .then(ok).catch(falha);
+    // e-mail coletado pelo próprio Google Forms: ele envia a cópia para a participante e avisa a comunidade
+    dados.append('emailAddress', r.email);
+    fetch(C.FORM_URL, { method: 'POST', mode: 'no-cors', body: dados }).then(ok).catch(falha);
   }
 
   btnA.onclick = function(){
