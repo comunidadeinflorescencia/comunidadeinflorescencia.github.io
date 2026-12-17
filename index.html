@@ -92,7 +92,7 @@
   <header>
     <img class="logo" src="logo.png" alt="Inflorescência Comunidade" width="640" height="347">
     <h1>Inflorescência em Movimento</h1>
-    <p class="intro">Queremos medir o que está acontecendo dentro da nossa comunidade. Responda considerando suas experiências nos últimos 30 dias. Se algo não aconteceu, informe zero.</p>
+    <p class="intro">Queremos medir o que está acontecendo dentro da nossa comunidade. Responda considerando suas experiências nos últimos 90 dias. Se algo não aconteceu, informe zero.</p>
   </header>
 
   <div class="progress" id="progress">
@@ -117,7 +117,7 @@
     <!-- PASSO 2 -->
     <section class="step" data-name="Conexões e negócios">
       <h2>Conexões e negócios</h2>
-      <p class="hint">Nos últimos 30 dias, com mulheres da comunidade.</p>
+      <p class="hint">Nos últimos 90 dias, com mulheres da comunidade.</p>
       <div class="q"><div class="txt"><b>Conexões de networking presencial</b><small>Quantas você realizou?</small></div><div class="num" data-k="q1"></div></div>
       <div class="q"><div class="txt"><b>Conexões de networking online</b><small>Quantas você realizou?</small></div><div class="num" data-k="q2"></div></div>
       <div class="q"><div class="txt"><b>Quantas vezes você comprou</b><small>produtos ou serviços de outra mulher da comunidade</small></div><div class="num" data-k="q3"></div></div>
@@ -129,7 +129,7 @@
     <!-- PASSO 3 -->
     <section class="step" data-name="Parcerias e indicações">
       <h2>Parcerias e indicações</h2>
-      <p class="hint">Nos últimos 30 dias, com mulheres da comunidade.</p>
+      <p class="hint">Nos últimos 90 dias, com mulheres da comunidade.</p>
       <div class="q"><div class="txt"><b>Parcerias pagas</b><small>Eventos, lives, treinamentos, cursos, palestras e prestação de serviços</small></div><div class="num" data-k="q7"></div></div>
       <div class="q"><div class="txt"><b>Parcerias gratuitas</b><small>Eventos, lives, treinamentos, cursos, palestras e projetos colaborativos</small></div><div class="num" data-k="q8"></div></div>
       <div class="q"><div class="txt"><b>Quantas vezes você indicou</b><small>o trabalho de uma mulher da comunidade</small></div><div class="num" data-k="q9"></div></div>
@@ -282,7 +282,7 @@
   }
 
   function montar(){
-    var d = coletar(), agora = new Date(), inicio = new Date(agora.getTime() - 30 * 864e5);
+    var d = coletar(), agora = new Date(), inicio = new Date(agora.getTime() - 90 * 864e5);
     var r = {
       nome: d.nome.trim(), email: d.email.trim().toLowerCase(), cidade: (d.cidade || '').trim(),
       q14: d.q14.join(', '), q14_outro: d.q14.indexOf('Outro') > -1 ? (d.q14_outro || '').trim() : '',
