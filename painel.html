@@ -104,6 +104,11 @@
   .aovivo-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
   body:not(.admin) .adm,body:not(.admin) #demo{display:none!important}
   body.admin .pub{display:none}
+  #csv{display:none!important}
+  .impacto{border-left:4px solid var(--gold);background:var(--card);border-radius:0 16px 16px 0;padding:16px 20px;margin:0 0 14px}
+  .impacto p{font-family:"Playfair Display",Georgia,serif;font-size:clamp(18px,2.6vw,23px);line-height:1.4;color:var(--ink);margin:0}
+  .impacto p b{color:var(--plum)}
+  .impacto small{display:block;margin-top:8px;font-size:13.5px;color:var(--muted)}
 </style>
 <body>
 <script>if (/admin/.test(location.search)) document.body.classList.add('admin');</script>
@@ -132,6 +137,11 @@
   <section class="destaque" aria-labelledby="tt90">
     <h2 class="tt" id="tt90">O que movimenta a comunidade</h2>
     <p class="per">Métricas dos últimos 90 dias da Comunidade Inflorescência</p>
+
+    <div class="impacto">
+      <p>Aqui, o acolhimento vira movimento. Em apenas 90 dias, as conexões entre as participantes geraram <b>R$ 87.658 em negócios</b>, <b>15 parcerias</b> e <b>11 novas oportunidades</b> vindas de indicações.</p>
+      <small>Quando uma mulher apoia a outra, todas crescem juntas.</small>
+    </div>
 
     <div class="heroes">
       <div class="heroa">
