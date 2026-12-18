@@ -67,6 +67,41 @@
   .empty{color:var(--muted);text-align:center;padding:30px 0}
   .aviso{font-size:12.5px;color:var(--muted);text-align:center;margin-top:20px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* destaque 90 dias */
+  .destaque{background:linear-gradient(180deg,#efe7df,#f6f1ec);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:22px}
+  .destaque h2.tt{font-family:"Playfair Display",Georgia,serif;font-size:clamp(20px,3vw,26px);color:var(--gold);margin:0}
+  .destaque .per{color:var(--muted);font-size:13.5px;margin:2px 0 16px}
+  .heroes{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:12px}
+  @media (max-width:760px){.heroes{grid-template-columns:1fr}}
+  .heroa{background:var(--plum);color:#fff;border-radius:16px;padding:18px 20px}
+  .heroa .l{font-size:14px;opacity:.9}
+  .heroa .v{font-family:"Playfair Display",Georgia,serif;font-size:clamp(34px,6vw,48px);font-weight:600;line-height:1.1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+  .heroa .s{font-size:13.5px;opacity:.92}
+  .heroa .s b{font-weight:600}
+  .ret{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .ret .v{font-size:30px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ret .l{font-size:13.5px;color:var(--muted)}
+  .meter{height:12px;background:var(--rose);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+  .meter i{display:block;height:100%;background:var(--plum);border-radius:99px}
+  .temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px}
+  .tema{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .tema h3{font-size:14px;margin:0;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .tema .big{font-size:28px;font-weight:700;color:var(--ink);margin:2px 0 10px;font-variant-numeric:tabular-nums}
+  .tema .big small{font-size:13.5px;font-weight:500;color:var(--muted)}
+  .barra{margin:8px 0}
+  .barra .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:4px}
+  .barra .t b{font-variant-numeric:tabular-nums}
+  .barra .tr{height:12px;background:var(--rose-2);border-radius:0 4px 4px 0}
+  .barra .tr i{display:block;height:100%;background:var(--plum);border-radius:0 4px 4px 0;min-width:3px}
+  .barra.g .tr i{background:var(--gold)}
+  .nota{display:flex;align-items:baseline;gap:6px}
+  .nota .big{margin-bottom:4px}
+  .top3{list-style:none;margin:6px 0 0;padding:0;counter-reset:c}
+  .top3 li{counter-increment:c;display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .top3 li:last-child{border-bottom:0}
+  .top3 li::before{content:counter(c);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--plum);color:#fff;font-size:13px;font-weight:700;flex:none}
+  .aovivo{font-family:"Playfair Display",Georgia,serif;font-size:20px;color:var(--gold);margin:6px 0 2px}
+  .aovivo-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
 </style>
 <body>
 <div class="wrap">
@@ -88,6 +123,79 @@
     </div>
   </div>
 
+
+  <!-- RESULTADOS CONSOLIDADOS · para atualizar, troque os números abaixo -->
+  <section class="destaque" aria-labelledby="tt90">
+    <h2 class="tt" id="tt90">O que movimenta a comunidade</h2>
+    <p class="per">Métricas dos últimos 90 dias da Comunidade Inflorescência</p>
+
+    <div class="heroes">
+      <div class="heroa">
+        <div class="l">Total de negócios financeiros gerados</div>
+        <div class="v">R$ 87.658</div>
+        <div class="s"><b>R$ 47.400</b> em vendas + <b>R$ 40.258</b> em compras entre as participantes</div>
+      </div>
+      <div class="ret">
+        <div class="l">Participação na pesquisa</div>
+        <div class="v">23,7%</div>
+        <div class="meter" role="img" aria-label="14 de 59 pessoas responderam"><i style="width:23.73%"></i></div>
+        <div class="l"><b style="color:var(--ink)">14</b> de <b style="color:var(--ink)">59</b> pessoas que receberam o formulário responderam</div>
+      </div>
+    </div>
+
+    <div class="temas">
+      <div class="tema">
+        <h3>Conexões</h3>
+        <div class="big">66 <small>conexões feitas</small></div>
+        <div class="barra"><div class="t"><span>Online</span><b>39</b></div><div class="tr"><i style="width:100%"></i></div></div>
+        <div class="barra"><div class="t"><span>Presenciais</span><b>27</b></div><div class="tr"><i style="width:69.2%"></i></div></div>
+      </div>
+      <div class="tema">
+        <h3>Negócios</h3>
+        <div class="big">36 <small>compras e vendas</small></div>
+        <div class="barra"><div class="t"><span>17 vendas</span><b>R$ 47.400</b></div><div class="tr"><i style="width:100%"></i></div></div>
+        <div class="barra"><div class="t"><span>19 compras</span><b>R$ 40.258</b></div><div class="tr"><i style="width:84.9%"></i></div></div>
+      </div>
+      <div class="tema">
+        <h3>Indicações</h3>
+        <div class="big">36 <small>indicações realizadas</small></div>
+        <div class="barra"><div class="t"><span>Indicações recebidas</span><b>14</b></div><div class="tr"><i style="width:38.9%"></i></div></div>
+        <div class="barra"><div class="t"><span>Retornos e oportunidades</span><b>11</b></div><div class="tr"><i style="width:30.6%"></i></div></div>
+      </div>
+      <div class="tema">
+        <h3>Parcerias</h3>
+        <div class="big">15 <small>parcerias firmadas</small></div>
+        <div class="barra"><div class="t"><span>Gratuitas</span><b>9</b></div><div class="tr"><i style="width:100%"></i></div></div>
+        <div class="barra"><div class="t"><span>Pagas</span><b>6</b></div><div class="tr"><i style="width:66.7%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="temas">
+      <div class="tema">
+        <h3>Encontros da comunidade</h3>
+        <div class="big">7 <small>encontros</small></div>
+        <div class="barra"><div class="t"><span>Presenciais</span><b>5</b></div><div class="tr"><i style="width:100%"></i></div></div>
+        <div class="barra"><div class="t"><span>Online</span><b>2</b></div><div class="tr"><i style="width:40%"></i></div></div>
+      </div>
+      <div class="tema">
+        <h3>Desenvolvimento profissional</h3>
+        <div class="nota"><div class="big">7,5</div><small style="color:var(--muted)">de 10</small></div>
+        <div class="meter" role="img" aria-label="Nota média 7,5 de 10"><i style="width:75%"></i></div>
+        <div class="l" style="font-size:13.5px;color:var(--muted)">Nota média da contribuição da comunidade para o desenvolvimento profissional das participantes</div>
+      </div>
+      <div class="tema">
+        <h3>Principais resultados</h3>
+        <ol class="top3">
+          <li>Novas conexões</li>
+          <li>Aprendizados</li>
+          <li>Novos clientes</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="aovivo">Respostas recebidas pelo portal</h2>
+  <p class="aovivo-sub">Atualiza sozinho a cada nova resposta do formulário.</p>
   <div class="kpis" id="kpis"><div class="empty" style="grid-column:1/-1">Carregando os resultados…</div></div>
 
   <div class="grid2">
