@@ -102,8 +102,11 @@
   .top3 li::before{content:counter(c);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--plum);color:#fff;font-size:13px;font-weight:700;flex:none}
   .aovivo{font-family:"Playfair Display",Georgia,serif;font-size:20px;color:var(--gold);margin:6px 0 2px}
   .aovivo-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  body:not(.admin) .adm,body:not(.admin) #demo{display:none!important}
+  body.admin .pub{display:none}
 </style>
 <body>
+<script>if (/admin/.test(location.search)) document.body.classList.add('admin');</script>
 <div class="wrap">
   <div class="demo" id="demo" style="display:none">Prévia com dados fictícios.</div>
   <div class="top">
@@ -111,10 +114,11 @@
       <img src="logo.png" alt="Inflorescência Comunidade" width="640" height="347">
       <div>
       <h1>Inflorescência em Movimento</h1>
-      <p class="sub" id="resumo">Painel de resultados</p>
+      <p class="sub pub">Resultados da Comunidade Inflorescência</p>
+      <p class="sub adm" id="resumo">Painel de resultados</p>
       </div>
     </div>
-    <div class="tools">
+    <div class="tools adm">
       <label for="mes" class="sr">Mês</label>
       <select id="mes"></select>
       <button class="btn sec" id="csv">Exportar CSV</button>
@@ -194,11 +198,11 @@
     </div>
   </section>
 
-  <h2 class="aovivo">Respostas recebidas pelo portal</h2>
-  <p class="aovivo-sub">Atualiza sozinho a cada nova resposta do formulário.</p>
-  <div class="kpis" id="kpis"><div class="empty" style="grid-column:1/-1">Carregando os resultados…</div></div>
+  <h2 class="aovivo adm">Respostas recebidas pelo portal</h2>
+  <p class="aovivo-sub adm">Atualiza sozinho a cada nova resposta do formulário.</p>
+  <div class="kpis adm" id="kpis"><div class="empty" style="grid-column:1/-1">Carregando os resultados…</div></div>
 
-  <div style="margin-bottom:16px">
+  <div class="adm" style="margin-bottom:16px">
     <!-- Evolução mensal oculta a pedido (sem comparativo entre meses ainda) -->
     <div class="card" style="display:none">
       <div class="row">
@@ -215,7 +219,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card adm">
     <div class="row"><h2>Resultados por mês</h2><span class="hint" style="margin:0">Cada resposta considera os 90 dias anteriores ao preenchimento</span></div>
     <div class="tablewrap"><table id="tabela"></table></div>
   </div>
